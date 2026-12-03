@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Multi Bot · Студія трансляцій</title>
+    <meta name="application-name" content="Multi Bot" />
+    <link rel="icon" href="favicon.ico?v=1" sizes="16x16 32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg?v=1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="preview-audio.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div id="login" class="login" hidden>
+      <form id="login-form" class="login-card">
+        <div class="brand-mark"><img src="logo.svg" alt="Multi Bot" width="64" height="64" /></div>
+        <p class="eyebrow">MULTI BOT</p>
+        <h1>Твоя студія трансляцій</h1>
+        <p class="muted">
+          Вхід тим самим логіном і паролем, що й до робочого столу VPS.
+        </p>
+        <label
+          >Логін<input
+            name="username"
+            value="admin"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >Пароль<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <p id="login-error" class="error" role="alert"></p>
+        <button class="button primary wide" type="submit">
+          Увійти до кабінету <span data-icon="arrow"></span>
+        </button>
+        <p class="small muted">Захищений доступ до твого сервера.</p>
+      </form>
+    </div>
+
+    <div id="shell" class="shell" hidden>
+      <aside class="sidebar">
+        <a href="#overview" class="brand" aria-label="Multi Bot · Студія трансляцій"
+          ><span class="brand-mark"><img src="logo.svg" alt="" width="64" height="64" /></span
+          ><span>Multi Bot<small>STREAM STUDIO</small></span></a
+        >
+        <div class="nav-label">РОБОЧИЙ ПРОСТІР</div>
+        <nav aria-label="Основна навігація">
+          <a href="#overview" data-nav="overview"
+            ><span data-icon="grid"></span>Огляд</a
+          >
+          <a href="#library" data-nav="library"
+            ><span data-icon="film"></span>Відеотека
+            <span id="library-count" class="nav-count">0</span></a
+          >
+          <a href="#streams" data-nav="streams"
+            ><span data-icon="radio"></span>Трансляції
+            <span id="streams-count" class="nav-count">0</span></a
+          >
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="server-label">
+            <span class="status-dot"></span
+            ><span
+              >Твій VPS<small id="sidebar-server">Підключення…</small></span
+            >
+          </div>
+          <button id="settings-open" class="nav-button">
+            <span data-icon="settings"></span>Налаштування
+          </button>
+          <button id="logout" class="nav-button">
+            <span data-icon="logout"></span>Вийти
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <span class="breadcrumb">Студія трансляцій</span>
+          <div class="topbar-right">
+            <span id="connection" class="connection"
+              ><i></i> Сервер на зв’язку</span
+            ><button
+              id="refresh"
+              class="icon-button"
+              aria-label="Оновити"
+              title="Оновити"
+            >
+              <span data-icon="refresh"></span>
+            </button>
+          </div>
+        </header>
+        <div class="page-heading">
+          <div>
+            <h1 id="page-title">Усе під контролем</h1>
+            <p id="page-description" class="muted">
+              Відео, ефіри та стан сервера в одному місці.
+            </p>
+          </div>
+          <button id="upload-open" class="button primary">
+            <span data-icon="plus"></span>Завантажити відео
+          </button>
+        </div>
+        <div id="warning" class="notice warning" hidden></div>
+
+        <section id="metrics" class="metrics" aria-label="Показники сервера">
+          <article class="metric">
+            <div class="metric-label">
+              <span>Процесор</span><span data-icon="cpu"></span>
+            </div>
+            <div class="metric-number" id="cpu-value">…</div>
+            <div class="meter"><i id="cpu-meter"></i></div>
+            <div class="metric-caption" id="cpu-caption">Завантаження CPU</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">
+              <span>Оперативна пам’ять</span><span data-icon="memory"></span>
+            </div>
+            <div class="metric-number" id="ram-value">…</div>
+            <div class="meter"><i id="ram-meter"></i></div>
+            <div class="metric-caption" id="ram-caption">Доступна пам’ять</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">
+              <span>Диск</span><span data-icon="disk"></span>
+            </div>
+            <div class="metric-number" id="disk-value">…</div>
+            <div class="meter"><i id="disk-meter"></i></div>
+            <div class="metric-caption" id="disk-caption">
+              Місце для твоїх відео
+            </div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">
+              <span>Трафік · 30 днів</span><span data-icon="network"></span>
+            </div>
+            <div class="metric-number" id="traffic-value">…</div>
+            <div class="meter" id="traffic-meter-wrap" hidden><i id="traffic-meter"></i></div>
+            <div class="traffic-mini">
+              <span id="traffic-tx">↑ …</span><span id="traffic-rx">↓ …</span>
+            </div>
+            <button id="traffic-limit-open" class="text-link limit-link">Встановити ліміт</button>
+          </article>
+        </section>
+
+        <section id="overview-page" data-page="overview">
+          <div class="overview-grid">
+            <article class="card traffic-card">
+              <div class="section-heading">
+                <div>
+                  <h2>Трафік за останні 30 днів</h2>
+                  <p class="muted small" id="traffic-period">
+                    Постійний облік мережі сервера
+                  </p>
+                </div>
+                <span class="pill neutral">RX + TX</span>
+              </div>
+              <div class="traffic-total">
+                <strong id="traffic-total">…</strong
+                ><span id="traffic-projection" class="muted small"></span>
+              </div>
+              <div
+                id="traffic-chart"
+                class="traffic-chart"
+                role="img"
+                aria-label="Щоденний вхідний і вихідний трафік"
+              ></div>
+              <div class="chart-labels">
+                <span>30 днів тому</span><span>Сьогодні</span>
+              </div>
+              <div class="chart-footer">
+                <span><i class="legend tx"></i>Вихідний</span
+                ><span><i class="legend rx"></i>Вхідний</span
+                >
+              </div>
+              <div class="network-heading"><h3>Швидкість мережі зараз</h3><button id="network-limit-open" class="text-link" title="Короткий тест на VPS, до 73 МБ тестових даних плюс службовий трафік. Під час трансляцій тест не запускається.">Повторити замір</button></div>
+              <div class="network-speeds">
+                <div>
+                  <p class="small muted">↑ Вихідна · передача на YouTube</p>
+                  <strong id="network-tx-value">Чекаємо вимір…</strong>
+                  <div class="meter" id="network-tx-wrap" role="progressbar" aria-label="Приблизна зайнятість вихідної швидкості" aria-valuemin="0" aria-valuemax="100" hidden><i id="network-tx-meter"></i></div>
+                  <p class="small muted" id="network-tx-caption"></p>
+                </div>
+                <div>
+                  <p class="small muted">↓ Вхідна · завантаження на VPS</p>
+                  <strong id="network-rx-value">Чекаємо вимір…</strong>
+                  <div class="meter" id="network-rx-wrap" role="progressbar" aria-label="Приблизна зайнятість вхідної швидкості" aria-valuemin="0" aria-valuemax="100" hidden><i id="network-rx-meter"></i></div>
+                  <p class="small muted" id="network-rx-caption"></p>
+                </div>
+              </div>
+              <p class="small muted chart-note" id="network-limit-note"></p>
+              <p class="small muted chart-note" id="traffic-note"></p>
+            </article>
+            <article class="card health-card">
+              <div class="section-heading">
+                <h2>Стан студії</h2>
+                <span data-icon="activity"></span>
+              </div>
+              <div class="health-row">
+                <span>Передають відео</span
+                ><strong id="active-streams">0</strong>
+              </div>
+              <div class="health-row">
+                <span>Готові відео</span><strong id="ready-videos">0</strong>
+              </div>
+              <div class="health-row">
+                <span>Оптимізація</span
+                ><strong id="optimization-state">Не виконується</strong>
+              </div>
+              <div class="health-row">
+                <span>Час роботи VPS</span><strong id="uptime">…</strong>
+              </div>
+              <div class="subtle-note">
+                <span data-icon="shield"></span>
+                <p>
+                  Трансляції працюють на сервері. Цю сторінку можна закрити.
+                </p>
+              </div>
+              <a href="#streams" class="button secondary wide"
+                >До трансляцій <span data-icon="arrow"></span
+              ></a>
+            </article>
+          </div>
+          <div class="section-heading library-heading">
+            <div>
+              <h2>Твоя відеотека</h2>
+              <p class="muted small">
+                Завантаж, оптимізуй і обери відео для ефіру.
+              </p>
+            </div>
+            <a href="#library" class="text-link"
+              >Усі відео <span data-icon="arrow"></span
+            ></a>
+          </div>
+          <div id="overview-library" class="video-grid"></div>
+        </section>
+
+        <section id="library-page" data-page="library" hidden>
+          <div class="notice">
+            <span data-icon="shield"></span>
+            <p>
+              Для ефіру доступні лише оптимізовані й перевірені відео. Оригінал
+              зберігається окремо. Роздільність і частота кадрів залишаються
+              вихідними.
+            </p>
+          </div>
+          <div id="library-grid" class="video-grid"></div>
+          <details class="help">
+            <summary>Як працює оптимізація?</summary>
+            <p>
+              H.265, AAC, ключові кадри кожні 2 секунди. «Збалансований»
+              зберігає більше деталей, «Компактний» сильніше стискає. Бітрейт
+              залежить від складності картинки, для 4K обмежений до 24 Мбіт/с
+              разом зі звуком. Абсолютний мінімум без втрати якості недосяжний.
+            </p>
+            <p>
+              Кодеки, тривалість, роздільність і весь файл перевіряються перед
+              допуском до ефіру. Якщо файл уже підходить, підготовка
+              відбувається без повторного стиснення. HDR зараз не підтримується.
+              YouTube рекомендує CBR; цей профіль використовує обмежений VBR для
+              економії розміру. Перед постійним ефіром перевір стан потоку в
+              YouTube Studio.
+            </p>
+            <p>
+              Оптимізація 4K на одному ядрі може тривати довго. Працює одна
+              задача з низьким пріоритетом.
+            </p>
+          </details>
+        </section>
+
+        <section id="streams-page" data-page="streams" hidden>
+          <div class="section-heading">
+            <div>
+              <h2>Твої трансляції</h2>
+              <p class="muted small">
+                Нескінченне повторення готового відео без перекодування під час
+                ефіру.
+              </p>
+            </div>
+            <button id="new-stream" class="button secondary">
+              <span data-icon="plus"></span>Додати трансляцію
+            </button>
+          </div>
+          <div id="streams-list"></div>
+          <div class="notice">
+            <span data-icon="info"></span>
+            <p>
+              «Онлайн» означає, що VPS передає відео на YouTube. Статус публічного ефіру перевіряється в YouTube Studio.
+              Видимість, автозапуск і завершення налаштовуються в YouTube
+              Studio. Після обриву мережі або перезапуску VPS активна передача
+              відновлюється автоматично.
+            </p>
+          </div>
+        </section>
+
+        <footer>
+          <span>Multi Bot · Stream Studio</span
+          ><span id="last-update">Підключення до сервера…</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog id="upload-dialog">
+      <form id="upload-form">
+        <div class="dialog-heading">
+          <h2>Завантажити відео</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="upload-dialog"
+            aria-label="Закрити"
+          >
+            <span data-icon="close"></span>
+          </button>
+        </div>
+        <label id="drop-zone" class="drop-zone"
+          ><span data-icon="upload"></span
+          ><strong>Обери або перетягни відео</strong
+          ><span class="muted small">MP4, MOV, MKV, WebM · до 30 ГБ</span
+          ><input
+            id="file-input"
+            type="file"
+            accept="video/*,.mkv,.mov,.mp4,.webm"
+            required
+        /></label>
+        <p id="upload-filename" class="small muted">Файл не вибрано</p>
+        <div id="upload-progress-wrap" hidden>
+          <div class="progress-label">
+            <span id="upload-status">Завантаження</span
+            ><b id="upload-percent">0%</b>
+          </div>
+          <progress id="upload-progress" max="100" value="0"></progress>
+          <p class="small muted">
+            Під час завантаження залиш цю сторінку відкритою.
+          </p>
+        </div>
+        <p id="upload-error" class="error" role="alert"></p>
+        <button type="submit" id="upload-submit" class="button primary wide">
+          <span data-icon="upload"></span>Завантажити
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="stream-dialog">
+      <form id="stream-form">
+        <div class="dialog-heading">
+          <h2 id="stream-dialog-title">Нова трансляція</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="stream-dialog"
+            aria-label="Закрити"
+          >
+            <span data-icon="close"></span>
+          </button>
+        </div>
+        <input type="hidden" name="id" /><label
+          >Назва в кабінеті<input
+            name="name"
+            maxlength="100"
+            required
+            placeholder="Наприклад, Вогнище 24/7" /></label
+        ><label
+          >Оптимізоване відео<select name="media_id" required></select></label
+        ><label
+          >Сервер YouTube<select name="server">
+            <option value="rtmps://a.rtmps.youtube.com/live2">
+              Основний YouTube · RTMPS
+            </option>
+            <option value="rtmps://b.rtmps.youtube.com/live2">
+              Резервний YouTube · RTMPS
+            </option>
+          </select></label
+        ><label
+          >Ключ трансляції<input
+            name="key"
+            type="password"
+            autocomplete="off"
+            placeholder="Скопіюй з YouTube Studio"
+        /></label>
+        <p id="key-note" class="small muted">
+          Ключ зберігається тільки на твоєму VPS і не показується повторно.
+        </p>
+        <p class="small muted">
+          Збереження налаштувань не запускає ефір. Кнопка запуску з’явиться в
+          картці.
+        </p>
+        <p id="stream-error" class="error" role="alert"></p>
+        <button type="submit" class="button primary wide">Зберегти</button>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog">
+      <form id="settings-form">
+        <div class="dialog-heading">
+          <h2>Налаштування</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="settings-dialog"
+            aria-label="Закрити"
+          >
+            <span data-icon="close"></span>
+          </button>
+        </div>
+        <label
+          >Орієнтир трафіку, ТБ за 30 днів<input
+            name="quota_tb"
+            type="number"
+            step="0.1"
+            min="0.1"
+            max="1000"
+            placeholder="Не встановлено"
+        /></label>
+        <p class="muted small">
+          Це власний орієнтир, а не дані білінгу InterServer. Автоматично
+          трансляції не зупиняються. Порожнє поле вимикає орієнтир.
+        </p>
+        <p class="small muted">
+          Облік RX + TX ведеться на зовнішньому інтерфейсі VPS і зберігається
+          між перезапусками. Історія до встановлення кабінету невідома.
+        </p>
+        <p id="settings-error" class="error" role="alert"></p>
+        <button type="submit" class="button primary wide">Зберегти</button>
+      </form>
+    </dialog>
+    <dialog id="preview-dialog" class="preview-dialog">
+      <div class="dialog-heading"><h2 id="preview-title">Перегляд відео</h2><button type="button" class="icon-button" data-close="preview-dialog" aria-label="Закрити"><span data-icon="close"></span></button></div>
+      <video id="preview-player" controls loop playsinline preload="metadata" hidden></video>
+      <div id="preview-loading" class="preview-loading"><span data-icon="film"></span><p id="preview-status">Готуємо сумісний перегляд…</p><progress id="preview-progress" value="0" max="100"></progress></div>
+      <div class="preview-controls"><label class="preview-quality-label">Якість<select id="preview-quality"><option value="compatible">Сумісний перегляд · до 720p</option><option value="original">Вихідна роздільність</option></select></label></div>
+      <p class="small muted">Повторення стосується перегляду. Передача на YouTube завжди зациклена й використовує оптимізований файл у вихідній роздільності. Увімкнення перегляду не запускає ефір.</p>
+      <p id="preview-error" class="error" role="alert"></p>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

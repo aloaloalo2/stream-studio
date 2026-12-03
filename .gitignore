@@ -1,0 +1,6 @@
+__pycache__/
+test-tmp/
+*.orig
+*.rej
+*.pyc
+.DS_Store

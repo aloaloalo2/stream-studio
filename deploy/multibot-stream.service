@@ -1,0 +1,40 @@
+[Unit]
+Description=Multi Bot Stream Studio
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=multibot-stream
+Group=multibot-stream
+WorkingDirectory=/opt/multibot-stream
+ExecStart=/usr/bin/python3 /opt/multibot-stream/panel.py
+EnvironmentFile=/etc/multibot-stream.conf
+LoadCredential=auth.json:/opt/multibot-setup/desktop-auth.json
+StateDirectory=multibot-stream
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillMode=control-group
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=1200M
+MemoryMax=1600M
+CPUWeight=20
+IOWeight=20
+TasksMax=100
+
+[Install]
+WantedBy=multi-user.target
