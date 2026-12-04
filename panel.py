@@ -655,7 +655,7 @@ class Panel:
 
     def stream_command(self,row):
         destination = validate_destination(row['server'],row['key'])
-        return [self.ffmpeg,'-nostdin','-hide_banner','-v','warning','-re','-stream_loop','-1',
+        return [self.ffmpeg,'-nostdin','-hide_banner','-v','warning','-re','-readrate_initial_burst','10','-readrate_catchup','2','-stream_loop','-1',
                 '-protocol_whitelist','file,pipe','-i',str(self.store.file(row['media_id'],'optimized')),
                 '-map','0:v:0','-map','0:a:0','-c','copy','-rw_timeout','15000000',
                 '-tls_verify','1','-ca_file','/etc/ssl/certs/ca-certificates.crt',
